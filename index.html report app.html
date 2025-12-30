@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub Pro | Enterprise Business Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #E8C547;
+            --gold-dark: #B8960C;
+            --dark-primary: #0A0E17;
+            --dark-secondary: #111827;
+            --dark-tertiary: #1F2937;
+            --dark-card: #151C2C;
+        }
+        
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Playfair Display', serif; }
+        
+        body {
+            background: var(--dark-primary);
+            min-height: 100vh;
+        }
+        
+        .gradient-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+        }
+        
+        .gradient-dark {
+            background: linear-gradient(180deg, var(--dark-primary) 0%, var(--dark-secondary) 100%);
+        }
+        
+        .card-premium {
+            background: linear-gradient(145deg, rgba(21, 28, 44, 0.95) 0%, rgba(15, 20, 32, 0.98) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            backdrop-filter: blur(20px);
+        }
+        
+        .card-premium:hover {
+            border-color: rgba(212, 175, 55, 0.35);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(212, 175, 55, 0.05);
+        }
+        
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+        
+        .text-gold { color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        .border-gold { border-color: var(--gold); }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-link:hover, .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.15) 0%, transparent 100%);
+            border-left-color: var(--gold);
+        }
+        
+        .sidebar-link.active .link-icon {
+            color: var(--gold);
+        }
+        
+        .pulse-gold {
+            animation: pulseGold 2s infinite;
+        }
+        
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+        }
+        
+        .accuracy-ring {
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 2s ease-out;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .premium-input {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .premium-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            outline: none;
+        }
+        
+        .btn-premium {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #0A0E17;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn-outline-gold {
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-gold:hover {
+            background: var(--gold);
+            color: #0A0E17;
+        }
+        
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+        }
+        
+        .table-premium th {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+        }
+        
+        .table-premium tr:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-primary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        .connection-step {
+            border-left: 2px solid rgba(212, 175, 55, 0.3);
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .connection-step::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+        
+        .database-card {
+            transition: all 0.4s ease;
+        }
+        
+        .database-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .database-card.connected {
+            border-color: #10b981;
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-gradient-to-b from-[#0D1321] to-[#0A0E17] border-r border-gray-800/50 fixed h-full z-40">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-800/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 gradient-gold rounded-xl flex items-center justify-center gold-glow">
+                        <i class="fas fa-gem text-dark-primary text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-2xl font-bold text-white">Finance<span class="text-gold">Hub</span></h1>
+                        <p class="text-xs text-gray-500 tracking-widest uppercase">Pro Edition</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Profile Mini -->
+            <div class="p-4 mx-4 mt-4 card-premium rounded-xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full gradient-gold flex items-center justify-center">
+                        <span class="font-bold text-dark-primary">JD</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-white">James Davidson</p>
+                        <p class="text-xs text-gold">Enterprise Plan</p>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-bell text-gray-400 cursor-pointer hover:text-gold transition"></i>
+                        <span class="notification-dot"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="mt-6 px-4">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-3 px-4">Main Menu</p>
+                
+                <a href="#" onclick="showPage('dashboard')" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-th-large link-icon w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="showPage('reports')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-file-chart-line link-icon w-5"></i>
+                    <span>Reports</span>
+                    <span class="ml-auto bg-gold/20 text-gold text-xs px-2 py-0.5 rounded-full">12</span>
+                </a>
+                <a href="#" onclick="showPage('analytics')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-chart-pie link-icon w-5"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" onclick="showPage('datasources')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-database link-icon w-5"></i>
+                    <span>Data Sources</span>
+                </a>
+                <a href="#" onclick="showPage('ai-insights')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-brain link-icon w-5"></i>
+                    <span>AI Insights</span>
+                    <span class="ml-auto w-2 h-2 bg-green-500 rounded-full pulse-gold"></span>
+                </a>
+                
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-3 px-4 mt-6">Management</p>
+                
+                <a href="#" onclick="showPage('team')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-users link-icon w-5"></i>
+                    <span>Team</span>
+                </a>
+                <a href="#" onclick="showPage('billing')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-credit-card link-icon w-5"></i>
+                    <span>Billing</span>
+                </a>
+                <a href="#" onclick="showPage('settings')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-cog link-icon w-5"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" onclick="showPage('docs')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-book link-icon w-5"></i>
+                    <span>Documentation</span>
+                </a>
+                <a href="#" onclick="showPage('support')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white mb-1">
+                    <i class="fas fa-headset link-icon w-5"></i>
+                    <span>Support</span>
+                </a>
+            </nav>
+            
+            <!-- MCP Status -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-800/50">
+                <div class="card-premium rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-400">MCP Server</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 bg-green-500 rounded-full pulse-gold"></span>
+                            <span class="text-xs text-green-400">Connected</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-gray-500">Latency: 24ms</span>
+                        <span class="text-gold">v2.4.1</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-72">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 bg-[#0A0E17]/95 backdrop-blur-xl border-b border-gray-800/50 px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="pageTitle" class="text-2xl font-display font-bold text-white">Dashboard</h2>
+                        <p id="pageSubtitle" class="text-sm text-gray-400">Welcome back, James. Here's your financial overview.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <input type="text" placeholder="Search reports, data..." class="premium-input w-72 px-4 py-2.5 rounded-xl text-sm text-white placeholder-gray-500">
+                            <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        </div>
+                        <button onclick="showPage('reports'); generateReport();" class="btn-premium px-6 py-2.5 rounded-xl flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            New Report
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content Container -->
+            <div class="p-8">
+                
+                <!-- PAGE 1: Dashboard -->
+                <div id="page-dashboard" class="page active fade-in">
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Total Revenue</p>
+                                    <p class="text-3xl font-bold text-white mt-2">$4.2M</p>
+                                    <p class="text-green-400 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up text-xs"></i> +24.5% vs last quarter
+                                    </p>
+                                </div>
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/20 to-green-600/20 flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-2xl text-green-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Net Profit</p>
+                                    <p class="text-3xl font-bold text-white mt-2">$1.8M</p>
+                                    <p class="text-green-400 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up text-xs"></i> +18.2% margin
+                                    </p>
+                                </div>
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/20 flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-2xl text-blue-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Active Clients</p>
+                                    <p class="text-3xl font-bold text-white mt-2">2,847</p>
+                                    <p class="text-green-400 text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up text-xs"></i> +156 this month
+                                    </p>
+                                </div>
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-600/20 flex items-center justify-center">
+                                    <i class="fas fa-users text-2xl text-purple-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Report Accuracy</p>
+                                    <p class="text-3xl font-bold text-gold mt-2">96.8%</p>
+                                    <p class="text-gold text-sm mt-2 flex items-center gap-1">
+                                        <i class="fas fa-shield-check text-xs"></i> Enterprise Grade
+                                    </p>
+                                </div>
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-yellow-600/20 flex items-center justify-center">
+                                    <i class="fas fa-bullseye text-2xl text-gold"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="lg:col-span-2 card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-white">Revenue Overview</h3>
+                                    <p class="text-sm text-gray-400">Monthly revenue performance</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="px-4 py-1.5 text-xs text-gold bg-gold/10 rounded-lg">Year</button>
+                                    <button class="px-4 py-1.5 text-xs text-gray-400 hover:text-white rounded-lg">Quarter</button>
+                                    <button class="px-4 py-1.5 text-xs text-gray-400 hover:text-white rounded-lg">Month</button>
+                                </div>
+                            </div>
+                            <canvas id="mainRevenueChart" height="120"></canvas>
+                        </div>
+                        
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-2">Report Accuracy</h3>
+                            <p class="text-sm text-gray-400 mb-6">Real-time data quality score</p>
+                            <div class="flex justify-center mb-6">
+                                <div class="relative">
+                                    <svg class="w-48 h-48 transform -rotate-90">
+                                        <circle cx="96" cy="96" r="70" fill="none" stroke="#1F2937" stroke-width="12"/>
+                                        <circle id="mainAccuracyRing" cx="96" cy="96" r="70" fill="none" stroke="url(#goldGradient)" stroke-width="12" stroke-linecap="round" class="accuracy-ring"/>
+                                        <defs>
+                                            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#D4AF37"/>
+                                                <stop offset="100%" stop-color="#E8C547"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span id="mainAccuracyValue" class="text-4xl font-bold text-gold">0%</span>
+                                        <span class="text-sm text-gray-400">Accuracy</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-400">Data Completeness</span>
+                                    <span class="text-sm text-white font-medium">94%</span>
+                                </div>
+                                <div class="h-1.5 bg-gray-700 rounded-full">
+                                    <div class="h-full bg-green-500 rounded-full" style="width: 94%"></div>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-400">AI Confidence</span>
+                                    <span class="text-sm text-white font-medium">97%</span>
+                                </div>
+                                <div class="h-1.5 bg-gray-700 rounded-full">
+                                    <div class="h-full bg-gold rounded-full" style="width: 97%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Recent Reports -->
+                        <div class="lg:col-span-2 card-premium rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-white">Recent Reports</h3>
+                                <a href="#" onclick="showPage('reports')" class="text-gold text-sm hover:underline">View All</a>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full table-premium">
+                                    <thead>
+                                        <tr class="text-left text-sm">
+                                            <th class="px-4 py-3 rounded-l-lg">Report Name</th>
+                                            <th class="px-4 py-3">Type</th>
+                                            <th class="px-4 py-3">Accuracy</th>
+                                            <th class="px-4 py-3">Date</th>
+                                            <th class="px-4 py-3 rounded-r-lg">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm">
+                                        <tr class="border-b border-gray-800/50">
+                                            <td class="px-4 py-4 flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                                    <i class="fas fa-file-chart-line text-blue-400"></i>
+                                                </div>
+                                                Q4 Financial Summary
+                                            </td>
+                                            <td class="px-4 py-4 text-gray-400">Financial</td>
+                                            <td class="px-4 py-4"><span class="text-green-400">98.2%</span></td>
+                                            <td class="px-4 py-4 text-gray-400">Dec 15, 2024</td>
+                                            <td class="px-4 py-4"><span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Complete</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800/50">
+                                            <td class="px-4 py-4 flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                                    <i class="fas fa-chart-pie text-purple-400"></i>
+                                                </div>
+                                                Market Analysis Report
+                                            </td>
+                                            <td class="px-4 py-4 text-gray-400">Analytics</td>
+                                            <td class="px-4 py-4"><span class="text-green-400">95.7%</span></td>
+                                            <td class="px-4 py-4 text-gray-400">Dec 12, 2024</td>
+                                            <td class="px-4 py-4"><span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Complete</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-4 flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center">
+                                                    <i class="fas fa-users text-gold"></i>
+                                                </div>
+                                                Client Portfolio Review
+                                            </td>
+                                            <td class="px-4 py-4 text-gray-400">Client</td>
+                                            <td class="px-4 py-4"><span class="text-yellow-400">Processing...</span></td>
+                                            <td class="px-4 py-4 text-gray-400">Dec 18, 2024</td>
+                                            <td class="px-4 py-4"><span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">In Progress</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Connected Sources -->
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-6">Data Sources</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-xl">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                                            <svg class="w-6 h-6" viewBox="0 0 100 100"><path d="M6.017 4.313l55.333 -4.087c6.797 -0.583 8.543 -0.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277 -1.553 6.807 -6.99 7.193L24.467 99.967c-4.08 0.193 -6.023 -0.39 -8.16 -3.113L3.3 79.94c-2.333 -3.113 -3.3 -5.443 -3.3 -8.167V11.113c0 -3.497 1.553 -6.413 6.017 -6.8z" fill="#000"/></svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-white">Notion</p>
+                                            <p class="text-xs text-gray-400">12 databases</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-green-500 rounded-full pulse-gold"></span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-xl">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                                            <i class="fab fa-google text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-white">Google Sheets</p>
+                                            <p class="text-xs text-gray-400">8 spreadsheets</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-green-500 rounded-full pulse-gold"></span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-xl">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-green-700 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-file-excel text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-white">Excel</p>
+                                            <p class="text-xs text-gray-400">24 workbooks</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-green-500 rounded-full pulse-gold"></span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-xl">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-[#10a37f] rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-robot text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-white">ChatGPT</p>
+                                            <p class="text-xs text-gray-400">GPT-4 Active</p>
+                                        </div>
+                                    </div>
+                                    <span class="w-3 h-3 bg-green-500 rounded-full pulse-gold"></span>
+                                </div>
+                            </div>
+                            <button onclick="showPage('datasources')" class="w-full mt-4 btn-outline-gold py-3 rounded-xl text-sm">
+                                Manage Sources
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 2: Reports -->
+                <div id="page-reports" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Report Builder -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                                    <i class="fas fa-magic text-gold"></i>
+                                    Report Builder
+                                </h3>
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Report Title</label>
+                                        <input type="text" id="reportTitleInput" value="Q4 2024 Financial Report" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Report Type</label>
+                                        <select id="reportTypeSelect" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                            <option>Financial Summary</option>
+                                            <option>Sales Analytics</option>
+                                            <option>Investment Portfolio</option>
+                                            <option>Risk Assessment</option>
+                                            <option>Market Analysis</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-4 mb-6">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Date Range</label>
+                                        <select class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                            <option>This Quarter</option>
+                                            <option>Last Quarter</option>
+                                            <option>This Year</option>
+                                            <option>Custom Range</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Data Sources</label>
+                                        <select class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                            <option>All Connected</option>
+                                            <option>Notion Only</option>
+                                            <option>Google Sheets Only</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">AI Analysis</label>
+                                        <select class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                            <option>Full Analysis</option>
+                                            <option>Summary Only</option>
+                                            <option>Insights + Forecast</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button onclick="generateReport()" class="btn-premium w-full py-4 rounded-xl text-lg flex items-center justify-center gap-3">
+                                    <i class="fas fa-wand-magic-sparkles"></i>
+                                    Generate Report with AI
+                                </button>
+                            </div>
+
+                            <!-- Generated Report Preview -->
+                            <div id="generatedReport" class="card-premium rounded-2xl p-6 hidden">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 id="genReportTitle" class="text-xl font-semibold text-white">Generated Report</h3>
+                                        <p class="text-sm text-gray-400">Generated on <span id="genReportDate"></span></p>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <button class="btn-outline-gold px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
+                                            <i class="fas fa-download"></i> Export PDF
+                                        </button>
+                                        <button class="btn-outline-gold px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
+                                            <i class="fas fa-share-nodes"></i> Share
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div id="reportMetrics" class="grid grid-cols-3 gap-4 mb-6">
+                                    <div class="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/20 rounded-xl p-4 text-center">
+                                        <p class="text-3xl font-bold text-green-400">$4.2M</p>
+                                        <p class="text-sm text-gray-400 mt-1">Total Revenue</p>
+                                        <p class="text-xs text-green-400 mt-2">↑ 24.5%</p>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/20 rounded-xl p-4 text-center">
+                                        <p class="text-3xl font-bold text-blue-400">$1.8M</p>
+                                        <p class="text-sm text-gray-400 mt-1">Net Profit</p>
+                                        <p class="text-xs text-blue-400 mt-2">↑ 18.2%</p>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-purple-500/20 to-purple-600/10 border border-purple-500/20 rounded-xl p-4 text-center">
+                                        <p class="text-3xl font-bold text-purple-400">42.8%</p>
+                                        <p class="text-sm text-gray-400 mt-1">Profit Margin</p>
+                                        <p class="text-xs text-purple-400 mt-2">↑ 3.2%</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gray-800/30 rounded-xl p-5 mb-6">
+                                    <h4 class="text-gold font-medium mb-3 flex items-center gap-2">
+                                        <i class="fas fa-brain"></i> AI-Generated Insights
+                                    </h4>
+                                    <div class="space-y-3 text-sm text-gray-300" id="aiInsightsList">
+                                        <p>• Revenue growth exceeded projections by 15%, driven by enterprise client expansion.</p>
+                                        <p>• Operating costs reduced by 8% through automation initiatives.</p>
+                                        <p>• Customer acquisition cost decreased by 12% while retention improved to 94%.</p>
+                                        <p>• Recommend increasing Q1 marketing budget by 20% based on ROI analysis.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-4 p-4 bg-gold/10 border border-gold/20 rounded-xl">
+                                    <div class="w-12 h-12 gradient-gold rounded-full flex items-center justify-center">
+                                        <i class="fas fa-shield-check text-dark-primary text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gold">Report Accuracy: 96.8%</p>
+                                        <p class="text-sm text-gray-400">Data validated from 4 sources • AI confidence: 97%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Report History -->
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-6">Report History</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 cursor-pointer transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-white font-medium">Q4 Financial Summary</span>
+                                        <span class="text-xs text-green-400">98.2%</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Dec 15, 2024 • Financial</p>
+                                </div>
+                                <div class="p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 cursor-pointer transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-white font-medium">Market Analysis</span>
+                                        <span class="text-xs text-green-400">95.7%</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Dec 12, 2024 • Analytics</p>
+                                </div>
+                                <div class="p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 cursor-pointer transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-white font-medium">Investment Portfolio</span>
+                                        <span class="text-xs text-green-400">97.1%</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Dec 10, 2024 • Investment</p>
+                                </div>
+                                <div class="p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 cursor-pointer transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-white font-medium">Q3 Performance</span>
+                                        <span class="text-xs text-green-400">96.4%</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Oct 5, 2024 • Financial</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 3: Analytics -->
+                <div id="page-analytics" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Revenue by Region</h3>
+                            <canvas id="regionChart" height="200"></canvas>
+                        </div>
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Revenue Distribution</h3>
+                            <canvas id="pieChartAnalytics" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Client Segments</h3>
+                            <canvas id="doughnutChartAnalytics" height="200"></canvas>
+                        </div>
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Monthly Trend</h3>
+                            <canvas id="trendChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 4: Data Sources -->
+                <div id="page-datasources" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Notion Connection -->
+                        <div id="notion-card" class="database-card card-premium rounded-2xl p-6 border-2 border-transparent">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center">
+                                        <svg class="w-8 h-8" viewBox="0 0 100 100"><path d="M6.017 4.313l55.333 -4.087c6.797 -0.583 8.543 -0.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277 -1.553 6.807 -6.99 7.193L24.467 99.967c-4.08 0.193 -6.023 -0.39 -8.16 -3.113L3.3 79.94c-2.333 -3.113 -3.3 -5.443 -3.3 -8.167V11.113c0 -3.497 1.553 -6.413 6.017 -6.8z" fill="#000"/></svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-white">Notion</h3>
+                                        <p class="text-sm text-gray-400">Databases & Wikis</p>
+                                    </div>
+                                </div>
+                                <div id="notion-status" class="flex items-center gap-2 px-3 py-1.5 bg-gray-700 rounded-full">
+                                    <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    <span class="text-xs text-gray-400">Disconnected</span>
+                                </div>
+                            </div>
+                            
+                            <div class="connection-steps space-y-4 mb-6">
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">1. Get Integration Token</p>
+                                    <p class="text-xs text-gray-400 mt-1">Go to notion.so/my-integrations and create a new integration</p>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">2. Configure MCP Server</p>
+                                    <code class="block mt-2 text-xs bg-gray-800 p-3 rounded-lg text-green-400 overflow-x-auto">
+npx @notionhq/notion-mcp-server --token YOUR_TOKEN
+                                    </code>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">3. Share Database</p>
+                                    <p class="text-xs text-gray-400 mt-1">Share your Notion databases with the integration</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <input type="text" placeholder="Enter Notion API Token" class="premium-input flex-1 px-4 py-3 rounded-xl text-white text-sm">
+                                <button onclick="connectSource('notion')" class="btn-premium px-6 py-3 rounded-xl">Connect</button>
+                            </div>
+                        </div>
+
+                        <!-- Google Sheets Connection -->
+                        <div id="sheets-card" class="database-card card-premium rounded-2xl p-6 border-2 border-transparent">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center">
+                                        <i class="fab fa-google text-white text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-white">Google Sheets</h3>
+                                        <p class="text-sm text-gray-400">Spreadsheets & Data</p>
+                                    </div>
+                                </div>
+                                <div id="sheets-status" class="flex items-center gap-2 px-3 py-1.5 bg-gray-700 rounded-full">
+                                    <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    <span class="text-xs text-gray-400">Disconnected</span>
+                                </div>
+                            </div>
+                            
+                            <div class="connection-steps space-y-4 mb-6">
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">1. Enable Google Sheets API</p>
+                                    <p class="text-xs text-gray-400 mt-1">Visit console.cloud.google.com and enable the Sheets API</p>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">2. Configure MCP Server</p>
+                                    <code class="block mt-2 text-xs bg-gray-800 p-3 rounded-lg text-green-400 overflow-x-auto">
+npx @anthropic/google-sheets-mcp --credentials ./creds.json
+                                    </code>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">3. Authorize Access</p>
+                                    <p class="text-xs text-gray-400 mt-1">Complete OAuth flow to authorize spreadsheet access</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button onclick="connectSource('sheets')" class="btn-premium flex-1 py-3 rounded-xl flex items-center justify-center gap-2">
+                                    <i class="fab fa-google"></i> Sign in with Google
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Excel Connection -->
+                        <div id="excel-card" class="database-card card-premium rounded-2xl p-6 border-2 border-transparent">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-green-700 rounded-xl flex items-center justify-center">
+                                        <i class="fas fa-file-excel text-white text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-white">Microsoft Excel</h3>
+                                        <p class="text-sm text-gray-400">Workbooks & OneDrive</p>
+                                    </div>
+                                </div>
+                                <div id="excel-status" class="flex items-center gap-2 px-3 py-1.5 bg-gray-700 rounded-full">
+                                    <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    <span class="text-xs text-gray-400">Disconnected</span>
+                                </div>
+                            </div>
+                            
+                            <div class="connection-steps space-y-4 mb-6">
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">1. Register Azure App</p>
+                                    <p class="text-xs text-gray-400 mt-1">Create app registration in Azure Portal with Graph API permissions</p>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">2. Configure MCP Server</p>
+                                    <code class="block mt-2 text-xs bg-gray-800 p-3 rounded-lg text-green-400 overflow-x-auto">
+npx @anthropic/excel-mcp --client-id YOUR_CLIENT_ID
+                                    </code>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">3. Upload Files</p>
+                                    <p class="text-xs text-gray-400 mt-1">Upload Excel files or connect to OneDrive</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button onclick="connectSource('excel')" class="btn-premium flex-1 py-3 rounded-xl flex items-center justify-center gap-2">
+                                    <i class="fab fa-microsoft"></i> Sign in with Microsoft
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ChatGPT Connection -->
+                        <div id="chatgpt-card" class="database-card card-premium rounded-2xl p-6 border-2 border-transparent">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-[#10a37f] rounded-xl flex items-center justify-center">
+                                        <i class="fas fa-robot text-white text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-white">ChatGPT / OpenAI</h3>
+                                        <p class="text-sm text-gray-400">AI Analysis Engine</p>
+                                    </div>
+                                </div>
+                                <div id="chatgpt-status" class="flex items-center gap-2 px-3 py-1.5 bg-gray-700 rounded-full">
+                                    <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    <span class="text-xs text-gray-400">Disconnected</span>
+                                </div>
+                            </div>
+                            
+                            <div class="connection-steps space-y-4 mb-6">
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">1. Get OpenAI API Key</p>
+                                    <p class="text-xs text-gray-400 mt-1">Visit platform.openai.com/api-keys to generate a key</p>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">2. Configure MCP Server</p>
+                                    <code class="block mt-2 text-xs bg-gray-800 p-3 rounded-lg text-green-400 overflow-x-auto">
+npx @anthropic/openai-mcp --api-key YOUR_API_KEY
+                                    </code>
+                                </div>
+                                <div class="connection-step">
+                                    <p class="text-sm font-medium text-white">3. Select Model</p>
+                                    <p class="text-xs text-gray-400 mt-1">Choose GPT-4 for best analysis results</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <input type="text" placeholder="Enter OpenAI API Key" class="premium-input flex-1 px-4 py-3 rounded-xl text-white text-sm">
+                                <button onclick="connectSource('chatgpt')" class="btn-premium px-6 py-3 rounded-xl">Connect</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MCP Configuration -->
+                    <div class="card-premium rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                            <i class="fas fa-server text-gold"></i>
+                            MCP Server Configuration
+                        </h3>
+                        <div class="bg-gray-800/50 rounded-xl p-6 mb-6">
+                            <p class="text-sm text-gray-300 mb-4">Add to your <code class="text-gold">claude_desktop_config.json</code>:</p>
+                            <pre class="text-xs bg-gray-900 p-4 rounded-lg text-green-400 overflow-x-auto">
+{
+  "mcpServers": {
+    "notion": {
+      "command": "npx",
+      "args": ["@notionhq/notion-mcp-server"],
+      "env": { "NOTION_TOKEN": "your-token-here" }
+    },
+    "google-sheets": {
+      "command": "npx", 
+      "args": ["@anthropic/google-sheets-mcp", "--credentials", "./credentials.json"]
+    },
+    "excel": {
+      "command": "npx",
+      "args": ["@anthropic/excel-mcp"],
+      "env": { "AZURE_CLIENT_ID": "your-client-id" }
+    },
+    "openai": {
+      "command": "npx",
+      "args": ["@anthropic/openai-mcp"],
+      "env": { "OPENAI_API_KEY": "your-api-key" }
+    }
+  }
+}
+                            </pre>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <button class="btn-premium px-6 py-3 rounded-xl">Test All Connections</button>
+                            <button class="btn-outline-gold px-6 py-3 rounded-xl">View Documentation</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 5: AI Insights -->
+                <div id="page-ai-insights" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- AI Chat -->
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                                    <i class="fas fa-comments text-gold"></i>
+                                    AI Financial Advisor
+                                </h3>
+                                <div id="aiChatContainer" class="bg-gray-800/30 rounded-xl p-4 h-80 overflow-y-auto mb-4 space-y-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-10 h-10 bg-[#10a37f] rounded-full flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-robot text-white"></i>
+                                        </div>
+                                        <div class="bg-gray-700/50 rounded-2xl rounded-tl-none p-4 max-w-[80%]">
+                                            <p class="text-sm text-gray-200">Hello! I'm your AI Financial Advisor powered by GPT-4 via MCP. I have access to your connected data sources and can provide real-time insights, forecasts, and recommendations. How can I help you today?</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <input type="text" id="aiChatInput" placeholder="Ask about revenue trends, forecasts, risk analysis..." class="premium-input flex-1 px-4 py-3 rounded-xl text-white" onkeypress="if(event.key==='Enter')sendAiChat()">
+                                    <button onclick="sendAiChat()" class="btn-premium px-6 py-3 rounded-xl">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- AI Recommendations -->
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-4">AI-Generated Recommendations</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-start gap-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                                        <div class="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-arrow-trend-up text-green-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-white">Increase Marketing Budget</p>
+                                            <p class="text-sm text-gray-400 mt-1">Based on ROI analysis, increasing Q1 marketing spend by 25% could yield $420K additional revenue.</p>
+                                            <p class="text-xs text-green-400 mt-2">Confidence: 94%</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                                        <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-users text-blue-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-white">Enterprise Client Focus</p>
+                                            <p class="text-sm text-gray-400 mt-1">Enterprise clients show 3.2x higher LTV. Recommend shifting sales focus to enterprise segment.</p>
+                                            <p class="text-xs text-blue-400 mt-2">Confidence: 91%</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-4 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+                                        <div class="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-white">SMB Churn Alert</p>
+                                            <p class="text-sm text-gray-400 mt-1">SMB segment showing 12% increase in churn indicators. Implement retention program immediately.</p>
+                                            <p class="text-xs text-yellow-400 mt-2">Priority: High</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Stats -->
+                        <div class="space-y-6">
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-4">AI Performance</h3>
+                                <div class="space-y-4">
+                                    <div class="text-center p-4 bg-gold/10 rounded-xl">
+                                        <p class="text-3xl font-bold text-gold">97.2%</p>
+                                        <p class="text-sm text-gray-400">Prediction Accuracy</p>
+                                    </div>
+                                    <div class="text-center p-4 bg-green-500/10 rounded-xl">
+                                        <p class="text-3xl font-bold text-green-400">1,247</p>
+                                        <p class="text-sm text-gray-400">Insights Generated</p>
+                                    </div>
+                                    <div class="text-center p-4 bg-blue-500/10 rounded-xl">
+                                        <p class="text-3xl font-bold text-blue-400">$2.4M</p>
+                                        <p class="text-sm text-gray-400">Value Identified</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-4">Quick Prompts</h3>
+                                <div class="space-y-2">
+                                    <button onclick="quickPrompt('Analyze Q4 revenue trends')" class="w-full text-left p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg text-sm text-gray-300 transition">
+                                        📈 Analyze Q4 revenue trends
+                                    </button>
+                                    <button onclick="quickPrompt('Identify cost reduction opportunities')" class="w-full text-left p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg text-sm text-gray-300 transition">
+                                        💰 Find cost reduction opportunities
+                                    </button>
+                                    <button onclick="quickPrompt('Forecast next quarter revenue')" class="w-full text-left p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg text-sm text-gray-300 transition">
+                                        🔮 Forecast next quarter
+                                    </button>
+                                    <button onclick="quickPrompt('Compare performance to competitors')" class="w-full text-left p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg text-sm text-gray-300 transition">
+                                        ⚔️ Competitor analysis
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 6: Team -->
+                <div id="page-team" class="page fade-in">
+                    <div class="card-premium rounded-2xl p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-white">Team Members</h3>
+                            <button class="btn-premium px-4 py-2 rounded-lg text-sm">+ Invite Member</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="p-4 bg-gray-800/30 rounded-xl flex items-center gap-4">
+                                <div class="w-12 h-12 gradient-gold rounded-full flex items-center justify-center font-bold text-dark-primary">JD</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-white">James Davidson</p>
+                                    <p class="text-xs text-gold">Owner</p>
+                                </div>
+                                <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                            </div>
+                            <div class="p-4 bg-gray-800/30 rounded-xl flex items-center gap-4">
+                                <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center font-bold text-white">SM</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-white">Sarah Mitchell</p>
+                                    <p class="text-xs text-gray-400">CFO</p>
+                                </div>
+                                <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                            </div>
+                            <div class="p-4 bg-gray-800/30 rounded-xl flex items-center gap-4">
+                                <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center font-bold text-white">MR</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-white">Michael Ross</p>
+                                    <p class="text-xs text-gray-400">Analyst</p>
+                                </div>
+                                <span class="w-3 h-3 bg-gray-500 rounded-full"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 7: Billing -->
+                <div id="page-billing" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-6">Current Plan</h3>
+                            <div class="flex items-center justify-between p-6 bg-gradient-to-r from-gold/20 to-gold/5 border border-gold/30 rounded-xl mb-6">
+                                <div>
+                                    <p class="text-2xl font-bold text-gold">Enterprise Plan</p>
+                                    <p class="text-gray-400">Unlimited reports • Priority support • Custom integrations</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-3xl font-bold text-white">$499<span class="text-lg text-gray-400">/mo</span></p>
+                                    <p class="text-sm text-green-400">Renews Jan 15, 2025</p>
+                                </div>
+                            </div>
+                            <h4 class="font-medium text-white mb-4">Payment History</h4>
+                            <table class="w-full table-premium text-sm">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-l-lg text-left">Date</th>
+                                        <th class="px-4 py-3 text-left">Description</th>
+                                        <th class="px-4 py-3 text-left">Amount</th>
+                                        <th class="px-4 py-3 rounded-r-lg text-left">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-800/50">
+                                        <td class="px-4 py-3 text-gray-400">Dec 15, 2024</td>
+                                        <td class="px-4 py-3">Enterprise Plan - Monthly</td>
+                                        <td class="px-4 py-3">$499.00</td>
+                                        <td class="px-4 py-3"><span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Paid</span></td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800/50">
+                                        <td class="px-4 py-3 text-gray-400">Nov 15, 2024</td>
+                                        <td class="px-4 py-3">Enterprise Plan - Monthly</td>
+                                        <td class="px-4 py-3">$499.00</td>
+                                        <td class="px-4 py-3"><span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Paid</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Usage This Month</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-gray-400">Reports Generated</span>
+                                        <span class="text-white">47 / Unlimited</span>
+                                    </div>
+                                    <div class="h-2 bg-gray-700 rounded-full">
+                                        <div class="h-full bg-gold rounded-full" style="width: 47%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-gray-400">AI Queries</span>
+                                        <span class="text-white">1,247 / 5,000</span>
+                                    </div>
+                                    <div class="h-2 bg-gray-700 rounded-full">
+                                        <div class="h-full bg-blue-500 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-gray-400">Data Storage</span>
+                                        <span class="text-white">12.4 GB / 100 GB</span>
+                                    </div>
+                                    <div class="h-2 bg-gray-700 rounded-full">
+                                        <div class="h-full bg-green-500 rounded-full" style="width: 12%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 8: Settings -->
+                <div id="page-settings" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-6">Profile Settings</h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Full Name</label>
+                                        <input type="text" value="James Davidson" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Email</label>
+                                        <input type="email" value="james@company.com" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Company</label>
+                                        <input type="text" value="Davidson Financial" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Role</label>
+                                        <input type="text" value="CEO" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                    </div>
+                                </div>
+                                <button class="btn-premium px-6 py-3 rounded-xl mt-6">Save Changes</button>
+                            </div>
+                            <div class="card-premium rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-white mb-6">Preferences</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-xl">
+                                        <div>
+                                            <p class="font-medium text-white">Email Notifications</p>
+                                            <p class="text-sm text-gray-400">Receive report completion alerts</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:bg-gold"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-xl">
+                                        <div>
+                                            <p class="font-medium text-white">Auto-sync Data Sources</p>
+                                            <p class="text-sm text-gray-400">Automatically sync connected sources hourly</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:bg-gold"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Security</h3>
+                            <div class="space-y-4">
+                                <button class="w-full btn-outline-gold py-3 rounded-xl text-sm">Change Password</button>
+                                <button class="w-full btn-outline-gold py-3 rounded-xl text-sm">Enable 2FA</button>
+                                <button class="w-full btn-outline-gold py-3 rounded-xl text-sm">API Keys</button>
+                                <button class="w-full btn-outline-gold py-3 rounded-xl text-sm">Active Sessions</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 9: Documentation -->
+                <div id="page-docs" class="page fade-in">
+                    <div class="card-premium rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-6">Documentation</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-rocket text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">Getting Started</h4>
+                                <p class="text-sm text-gray-400">Quick setup guide for new users</p>
+                            </a>
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-plug text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">MCP Integration</h4>
+                                <p class="text-sm text-gray-400">Connect your data sources via MCP</p>
+                            </a>
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-chart-bar text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">Report Builder</h4>
+                                <p class="text-sm text-gray-400">Create powerful financial reports</p>
+                            </a>
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-brain text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">AI Features</h4>
+                                <p class="text-sm text-gray-400">Leverage AI for insights</p>
+                            </a>
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-code text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">API Reference</h4>
+                                <p class="text-sm text-gray-400">Complete API documentation</p>
+                            </a>
+                            <a href="#" class="p-6 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                <i class="fas fa-shield text-gold text-2xl mb-4"></i>
+                                <h4 class="font-medium text-white mb-2">Security</h4>
+                                <p class="text-sm text-gray-400">Security best practices</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 10: Support -->
+                <div id="page-support" class="page fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-6">Contact Support</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Subject</label>
+                                    <input type="text" placeholder="How can we help?" class="premium-input w-full px-4 py-3 rounded-xl text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Message</label>
+                                    <textarea rows="5" placeholder="Describe your issue..." class="premium-input w-full px-4 py-3 rounded-xl text-white resize-none"></textarea>
+                                </div>
+                                <button class="btn-premium w-full py-3 rounded-xl">Submit Ticket</button>
+                            </div>
+                        </div>
+                        <div class="card-premium rounded-2xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-6">Quick Help</h3>
+                            <div class="space-y-3">
+                                <a href="#" class="flex items-center gap-3 p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                    <i class="fas fa-book text-gold"></i>
+                                    <span class="text-gray-300">Knowledge Base</span>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                    <i class="fas fa-video text-gold"></i>
+                                    <span class="text-gray-300">Video Tutorials</span>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                    <i class="fas fa-comments text-gold"></i>
+                                    <span class="text-gray-300">Live Chat</span>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-4 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition">
+                                    <i class="fas fa-phone text-gold"></i>
+                                    <span class="text-gray-300">Schedule a Call</span>
+                                </a>
+                            </div>
+                            <div class="mt-6 p-4 bg-gold/10 border border-gold/20 rounded-xl">
+                                <p class="text-sm text-gold font-medium">Enterprise Priority Support</p>
+                                <p class="text-xs text-gray-400 mt-1">Average response time: 2 hours</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Page Navigation
+        const pageTitles = {
+            'dashboard': { title: 'Dashboard', subtitle: 'Welcome back, James. Here\'s your financial overview.' },
+            'reports': { title: 'Reports', subtitle: 'Create and manage your business reports.' },
+            'analytics': { title: 'Analytics', subtitle: 'Deep dive into your financial data.' },
+            'datasources': { title: 'Data Sources', subtitle: 'Connect and manage your data integrations.' },
+            'ai-insights': { title: 'AI Insights', subtitle: 'AI-powered analysis and recommendations.' },
+            'team': { title: 'Team', subtitle: 'Manage your team members and permissions.' },
+            'billing': { title: 'Billing', subtitle: 'Manage your subscription and payments.' },
+            'settings': { title: 'Settings', subtitle: 'Configure your account preferences.' },
+            'docs': { title: 'Documentation', subtitle: 'Learn how to use FinanceHub Pro.' },
+            'support': { title: 'Support', subtitle: 'Get help from our team.' }
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            event.target.closest('.sidebar-link')?.classList.add('active');
+            
+            document.getElementById('pageTitle').textContent = pageTitles[pageId].title;
+            document.getElementById('pageSubtitle').textContent = pageTitles[pageId].subtitle;
+            
+            if (pageId === 'analytics') initAnalyticsCharts();
+        }
+
+        // Connection state
+        const connections = { notion: false, sheets: false, excel: false, chatgpt: false };
+
+        function connectSource(source) {
+            connections[source] = !connections[source];
+            const card = document.getElementById(`${source}-card`);
+            const status = document.getElementById(`${source}-status`);
+            
+            if (connections[source]) {
+                card.classList.add('connected');
+                card.style.borderColor = '#10b981';
+                status.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full pulse-gold"></span><span class="text-xs text-green-400">Connected</span>';
+                status.className = 'flex items-center gap-2 px-3 py-1.5 bg-green-500/20 rounded-full';
+            } else {
+                card.classList.remove('connected');
+                card.style.borderColor = 'transparent';
+                status.innerHTML = '<span class="w-2 h-2 bg-gray-400 rounded-full"></span><span class="text-xs text-gray-400">Disconnected</span>';
+                status.className = 'flex items-center gap-2 px-3 py-1.5 bg-gray-700 rounded-full';
+            }
+            updateAccuracy();
+        }
+
+        function updateAccuracy() {
+            const count = Object.values(connections).filter(v => v).length;
+            const accuracy = Math.min(75 + (count * 6), 98);
+            const ring = document.getElementById('mainAccuracyRing');
+            const circumference = 2 * Math.PI * 70;
+            ring.style.strokeDashoffset = circumference - (accuracy / 100) * circumference;
+            animateNumber('mainAccuracyValue', accuracy);
+        }
+
+        function animateNumber(id, target) {
+            const el = document.getElementById(id);
+            let current = 0;
+            const timer = setInterval(() => {
+                current += target / 30;
+                if (current >= target) { current = target; clearInterval(timer); }
+                el.textContent = Math.round(current) + '%';
+            }, 30);
+        }
+
+        // Report Generation
+        function generateReport() {
+            const title = document.getElementById('reportTitleInput')?.value || 'Q4 2024 Financial Report';
+            const reportDiv = document.getElementById('generatedReport');
+            
+            document.getElementById('genReportTitle').textContent = title;
+            document.getElementById('genReportDate').textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+            
+            reportDiv.classList.remove('hidden');
+            reportDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // AI Chat
+        function sendAiChat() {
+            const input = document.getElementById('aiChatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            const container = document.getElementById('aiChatContainer');
+            container.innerHTML += `
+                <div class="flex gap-3 justify-end">
+                    <div class="bg-gold/20 rounded-2xl rounded-tr-none p-4 max-w-[80%]">
+                        <p class="text-sm text-white">${msg}</p>
+                    </div>
+                    <div class="w-10 h-10 gradient-gold rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="font-bold text-dark-primary text-sm">JD</span>
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            
+            setTimeout(() => {
+                const responses = [
+                    "Based on my analysis of your Q4 data, revenue is tracking 24.5% above projections. The primary drivers are increased enterprise deal sizes (+32%) and improved sales cycle efficiency (-18 days average).",
+                    "I've identified a significant opportunity in the APAC region. Current market penetration is only 12%, but growth indicators suggest potential for 40% expansion with proper resource allocation.",
+                    "Looking at your expense data, I recommend optimizing cloud infrastructure spending. Moving to reserved instances could save approximately $45,000 annually without impacting performance.",
+                    "Your customer acquisition cost has decreased 15% while lifetime value increased 22%. This indicates your marketing efficiency is improving substantially."
+                ];
+                container.innerHTML += `
+                    <div class="flex gap-3">
+                        <div class="w-10 h-10 bg-[#10a37f] rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-2xl rounded-tl-none p-4 max-w-[80%]">
+                            <p class="text-sm text-gray-200">${responses[Math.floor(Math.random() * responses.length)]}</p>
+                        </div>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+
+        function quickPrompt(prompt) {
+            document.getElementById('aiChatInput').value = prompt;
+            sendAiChat();
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            // Main Revenue Chart
+            new Chart(document.getElementById('mainRevenueChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: '2024 Revenue',
+                        data: [280, 320, 350, 380, 420, 480, 520, 580, 620, 700, 780, 850],
+                        borderColor: '#D4AF37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }, {
+                        label: '2023 Revenue',
+                        data: [220, 250, 280, 300, 340, 380, 420, 460, 500, 550, 600, 680],
+                        borderColor: '#6B7280',
+                        borderDash: [5, 5],
+                        tension: 0.4,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#9CA3AF' } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF', callback: v => '$' + v + 'K' } }
+                    }
+                }
+            });
+            updateAccuracy();
+        }
+
+        function initAnalyticsCharts() {
+            if (window.analyticsInitialized) return;
+            window.analyticsInitialized = true;
+
+            new Chart(document.getElementById('regionChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East'],
+                    datasets: [{
+                        label: 'Revenue ($K)',
+                        data: [850, 620, 480, 280, 170],
+                        backgroundColor: ['#D4AF37', '#E8C547', '#B8960C', '#9A7B06', '#7A6005']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9CA3AF' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF' } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('pieChartAnalytics'), {
+                type: 'pie',
+                data: {
+                    labels: ['Technology', 'Healthcare', 'Finance', 'Retail', 'Manufacturing'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],
+                        backgroundColor: ['#D4AF37', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899']
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#9CA3AF' } } } }
+            });
+
+            new Chart(document.getElementById('doughnutChartAnalytics'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Enterprise', 'Mid-Market', 'SMB', 'Startup'],
+                    datasets: [{
+                        data: [45, 28, 18, 9],
+                        backgroundColor: ['#D4AF37', '#3B82F6', '#10B981', '#8B5CF6']
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#9CA3AF' } } } }
+            });
+
+            new Chart(document.getElementById('trendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [180, 220, 195, 280],
+                        borderColor: '#D4AF37',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9CA3AF' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF' } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>
